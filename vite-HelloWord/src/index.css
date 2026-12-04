@@ -1,0 +1,38 @@
+:root {
+  --bg: #0b0b14;
+  --text: #f1f1f8;
+  --muted: #9a9ab5;
+
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100vh;
+  width: 100%;
+}
+
+body {
+  display: block;
+  background: radial-gradient(circle at 20% 0%, #15152b 0%, var(--bg) 60%);
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 8px; }
