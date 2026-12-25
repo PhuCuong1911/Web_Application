@@ -24,8 +24,16 @@ function AuthPage({ cheDo, onDoiCheDo, onDangNhap, onQuayVe }) {
   const [email, setEmail] = useState("");
   const [matKhau, setMatKhau] = useState("");
   const [loi, setLoi] = useState("");
+  const [thongBao, setThongBao] = useState("");
   const [dangXuLy, setDangXuLy] = useState(false);
   const dangKy = cheDo === "dang-ky";
+
+  function chuyenCheDo(cheDoMoi) {
+    setLoi("");
+    setThongBao("");
+    setMatKhau("");
+    onDoiCheDo(cheDoMoi);
+  }
 
   async function xuLyXacThuc(e) {
     e.preventDefault();
@@ -65,9 +73,13 @@ function AuthPage({ cheDo, onDoiCheDo, onDangNhap, onQuayVe }) {
           USERS_KEY,
           JSON.stringify([...danhSach, nguoiDungMoi]),
         );
-        const phien = { hoTen: nguoiDungMoi.hoTen, email: nguoiDungMoi.email };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(phien));
-        onDangNhap(phien);
+        setEmail(emailSach);
+        setHoTen("");
+        setMatKhau("");
+        setThongBao(
+          "Đăng ký thành công! Hãy đăng nhập bằng email và mật khẩu vừa tạo.",
+        );
+        onDoiCheDo("dang-nhap");
       } else {
         const nguoiDung = danhSach.find(
           (item) => item.email === emailSach && item.matKhau === matKhauDaBam,
@@ -89,7 +101,7 @@ function AuthPage({ cheDo, onDoiCheDo, onDangNhap, onQuayVe }) {
   }
 
   return (
-    <main className="auth-page">
+    <main className={`auth-page ${dangKy ? "register-mode" : "login-mode"}`}>
       <section className="auth-panel">
         <button type="button" className="back-button" onClick={onQuayVe}>
           ← Về bảng tin
@@ -150,6 +162,11 @@ function AuthPage({ cheDo, onDoiCheDo, onDangNhap, onQuayVe }) {
               autoComplete={dangKy ? "new-password" : "current-password"}
             />
           </div>
+          {thongBao && (
+            <p className="auth-success" role="status">
+              {thongBao}
+            </p>
+          )}
           {loi && (
             <p className="auth-error" role="alert">
               {loi}
@@ -168,16 +185,38 @@ function AuthPage({ cheDo, onDoiCheDo, onDangNhap, onQuayVe }) {
           {dangKy ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
           <button
             type="button"
-            onClick={() => onDoiCheDo(dangKy ? "dang-nhap" : "dang-ky")}
+            onClick={() =>
+              chuyenCheDo(dangKy ? "dang-nhap" : "dang-ky")
+            }
           >
             {dangKy ? "Đăng nhập" : "Đăng ký ngay"}
           </button>
         </p>
       </section>
       <aside className="auth-art" aria-hidden="true">
-        <span>CHIA SẺ</span>
-        <strong>Mỗi câu chuyện<br />đều đáng quý.</strong>
-        <i>✦</i>
+        <div className="auth-art-top">
+          <span>{dangKy ? "BẮT ĐẦU NGAY" : "MỘT KHÔNG GIAN RIÊNG"}</span>
+          <i>✦</i>
+        </div>
+        <div className="auth-art-copy">
+          <strong>
+            {dangKy ? (
+              <>Chia sẻ<br />điều hay.</>
+            ) : (
+              <>Tạm biệt<br />ngày dài.</>
+            )}
+          </strong>
+          <p>
+            {dangKy
+              ? "Mỗi câu chuyện nhỏ đều có thể truyền cảm hứng cho cả lớp."
+              : "Quay lại và tiếp tục những câu chuyện đáng nhớ cùng chúng mình."}
+          </p>
+        </div>
+        <div className="auth-art-tags">
+          <span>Học tập</span>
+          <span>Kết nối</span>
+          <span>Chia sẻ</span>
+        </div>
       </aside>
     </main>
   );
