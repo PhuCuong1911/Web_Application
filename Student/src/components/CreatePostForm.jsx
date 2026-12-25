@@ -32,19 +32,21 @@ function kiemTraForm(tacGia, noiDung) {
   return loi;
 }
 
-function CreatePostForm({ onThemBai }) {
-  const [tacGia, setTacGia] = useState("");
+function CreatePostForm({ onThemBai, tenMacDinh }) {
+  const [tacGia, setTacGia] = useState(tenMacDinh);
   const [chuDe, setChuDe] = useState(DANH_SACH_CHU_DE[0]);
   const [noiDung, setNoiDung] = useState("");
   const [loi, setLoi] = useState({});
   const [thongBao, setThongBao] = useState("");
+  const [loiGui, setLoiGui] = useState("");
+  const [dangGui, setDangGui] = useState(false);
 
   const tacGiaSach = lamSachChuoi(tacGia);
   const noiDungSach = lamSachChuoi(noiDung);
   const chuaHopLe =
     Object.keys(kiemTraForm(tacGiaSach, noiDungSach)).length > 0;
 
-  function xuLyGui(e) {
+  async function xuLyGui(e) {
     e.preventDefault();
     const loiMoi = kiemTraForm(tacGiaSach, noiDungSach);
     if (Object.keys(loiMoi).length > 0) {
@@ -53,16 +55,25 @@ function CreatePostForm({ onThemBai }) {
       return;
     }
 
-    onThemBai({ tacGia: tacGiaSach, chuDe, noiDung: noiDungSach });
-    setTacGia("");
-    setChuDe(DANH_SACH_CHU_DE[0]);
-    setNoiDung("");
-    setLoi({});
-    setThongBao("Đã đăng bài! Cảm ơn bạn đã chia sẻ 💗");
+    setLoiGui("");
+    setDangGui(true);
+    try {
+      await onThemBai({ tacGia: tacGiaSach, chuDe, noiDung: noiDungSach });
+      setTacGia(tenMacDinh);
+      setChuDe(DANH_SACH_CHU_DE[0]);
+      setNoiDung("");
+      setLoi({});
+      setThongBao("Đã đăng bài! Cảm ơn bạn đã chia sẻ 💗");
+    } catch (error) {
+      setLoiGui(error.message);
+      setThongBao("");
+    } finally {
+      setDangGui(false);
+    }
   }
 
   function xoaNoiDung() {
-    setTacGia("");
+    setTacGia(tenMacDinh);
     setChuDe(DANH_SACH_CHU_DE[0]);
     setNoiDung("");
     setLoi({});
@@ -141,9 +152,9 @@ function CreatePostForm({ onThemBai }) {
           <button
             type="submit"
             className="submit-button"
-            disabled={chuaHopLe}
+            disabled={chuaHopLe || dangGui}
           >
-            <span>Đăng bài</span>
+            <span>{dangGui ? "Đang đăng..." : "Đăng bài"}</span>
             <span aria-hidden="true">→</span>
           </button>
           {(tacGia || noiDung || chuDe !== DANH_SACH_CHU_DE[0]) && (
@@ -155,6 +166,11 @@ function CreatePostForm({ onThemBai }) {
         {thongBao && (
           <p className="form-success" role="status">
             {thongBao}
+          </p>
+        )}
+        {loiGui && (
+          <p className="form-error" role="alert">
+            {loiGui}
           </p>
         )}
       </form>

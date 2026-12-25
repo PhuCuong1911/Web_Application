@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import PostCard from "./components/PostCard";
 import CreatePostForm from "./components/CreatePostForm";
 import Footer from "./components/Footer";
+import AuthPage from "./components/AuthPage";
+
+const API_URL = "https://jsonplaceholder.typicode.com/posts";
+const SESSION_KEY = "letters-social-session";
 
 const danhSachBaiViet = [
   {
@@ -49,15 +53,78 @@ const danhSachBaiViet = [
 function App() {
   const [baiViet, setBaiViet] = useState(danhSachBaiViet);
   const [chuDeDangLoc, setChuDeDangLoc] = useState("Tất cả");
+  const [dangTai, setDangTai] = useState(true);
+  const [loiTai, setLoiTai] = useState("");
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [trang, setTrang] = useState("bang-tin");
+  const [nguoiDung, setNguoiDung] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+    } catch {
+      return null;
+    }
+  });
 
-  function themBaiViet(duLieuMoi) {
+  useEffect(() => {
+    const dieuKhien = new AbortController();
+
+    async function taiBaiViet() {
+      try {
+        const phanHoi = await fetch(`${API_URL}?_limit=5`, {
+          signal: dieuKhien.signal,
+        });
+        if (!phanHoi.ok) throw new Error(`Lỗi HTTP ${phanHoi.status}`);
+        const duLieu = await phanHoi.json();
+        const tenTacGia = [
+          "Nguyễn Minh Anh",
+          "Trần Quốc Bảo",
+          "Lê Hoài Nam",
+          "Phạm Thu Hà",
+          "Võ Gia Huy",
+        ];
+        setBaiViet(
+          duLieu.map((bv, index) => ({
+            id: bv.id,
+            tacGia: tenTacGia[index % tenTacGia.length],
+            gio: "Vừa cập nhật",
+            noiDung: bv.body,
+            chuDe: ["React", "JavaScript", "UI/UX", "Chia sẻ học tập"][index % 4],
+            luotThich: (bv.id * 3) % 11,
+          })),
+        );
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setLoiTai("Không thể tải dữ liệu từ máy chủ. Đang hiển thị dữ liệu mẫu.");
+        }
+      } finally {
+        if (!dieuKhien.signal.aborted) setDangTai(false);
+      }
+    }
+
+    taiBaiViet();
+    return () => dieuKhien.abort();
+  }, []);
+
+  async function themBaiViet(duLieuMoi) {
+    const phanHoi = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: duLieuMoi.noiDung.slice(0, 40),
+        body: duLieuMoi.noiDung,
+        userId: 1,
+      }),
+    });
+    if (!phanHoi.ok) throw new Error(`Không thể đăng bài (HTTP ${phanHoi.status})`);
+    const duLieuApi = await phanHoi.json();
+
     const gio = new Date().toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",
     });
 
     const baiMoi = {
-      id: Date.now(),
+      id: duLieuApi.id || Date.now(),
       tacGia: duLieuMoi.tacGia,
       chuDe: duLieuMoi.chuDe,
       gio,
@@ -98,10 +165,36 @@ function App() {
     "Tất cả",
     ...new Set(baiViet.map((bai) => bai.chuDe).filter(Boolean)),
   ];
-  const baiVietDaLoc =
+  const baiVietTheoChuDe =
     chuDeDangLoc === "Tất cả"
       ? baiViet
       : baiViet.filter((bai) => bai.chuDe === chuDeDangLoc);
+  const baiVietDaLoc = baiVietTheoChuDe.filter((bai) =>
+    `${bai.tacGia} ${bai.noiDung} ${bai.chuDe}`
+      .toLowerCase()
+      .includes(tuKhoa.trim().toLowerCase()),
+  );
+
+  function dangNhap(phien) {
+    setNguoiDung(phien);
+    setTrang("bang-tin");
+  }
+
+  function dangXuat() {
+    sessionStorage.removeItem(SESSION_KEY);
+    setNguoiDung(null);
+  }
+
+  if (trang === "dang-nhap" || trang === "dang-ky") {
+    return (
+      <AuthPage
+        cheDo={trang}
+        onDoiCheDo={setTrang}
+        onDangNhap={dangNhap}
+        onQuayVe={() => setTrang("bang-tin")}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -114,7 +207,36 @@ function App() {
               <small>Social Mini</small>
             </span>
           </a>
-          <span className="header-pill">Lớp Ứng dụng Web ✨</span>
+          <div className="header-actions">
+            {nguoiDung ? (
+              <>
+                <span className="current-user">
+                  <span>{nguoiDung.hoTen.charAt(0).toUpperCase()}</span>
+                  {nguoiDung.hoTen}
+                </span>
+                <button type="button" className="auth-link" onClick={dangXuat}>
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="auth-link"
+                  onClick={() => setTrang("dang-nhap")}
+                >
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  className="register-button"
+                  onClick={() => setTrang("dang-ky")}
+                >
+                  Đăng ký
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -137,7 +259,10 @@ function App() {
 
         <div className="content-grid">
           <aside className="composer-column">
-            <CreatePostForm onThemBai={themBaiViet} />
+            <CreatePostForm
+              onThemBai={themBaiViet}
+              tenMacDinh={nguoiDung?.hoTen || ""}
+            />
           </aside>
 
           <section className="feed-column" aria-labelledby="feed-title">
@@ -147,6 +272,24 @@ function App() {
                 <h2 id="feed-title">Bảng tin lớp học</h2>
               </div>
               <span className="post-count">{baiViet.length} bài viết</span>
+            </div>
+
+            {dangTai && <p className="feed-status">Đang tải bài viết từ máy chủ...</p>}
+            {loiTai && (
+              <p className="feed-status error" role="alert">
+                {loiTai}
+              </p>
+            )}
+
+            <div className="search-row">
+              <label htmlFor="tim-bai">Tìm kiếm bài viết</label>
+              <input
+                id="tim-bai"
+                type="search"
+                value={tuKhoa}
+                onChange={(e) => setTuKhoa(e.target.value)}
+                placeholder="Tìm theo tên, nội dung hoặc chủ đề..."
+              />
             </div>
 
             <div className="filter-row" aria-label="Lọc bài viết theo chủ đề">
@@ -165,8 +308,8 @@ function App() {
             {baiVietDaLoc.length === 0 ? (
               <div className="empty-state">
                 <span>☁️</span>
-                <h3>Chưa có bài viết ở chủ đề này</h3>
-                <p>Hãy thử chủ đề khác hoặc chia sẻ câu chuyện đầu tiên nhé!</p>
+                <h3>Không tìm thấy bài viết</h3>
+                <p>Hãy thử từ khóa hoặc chủ đề khác nhé!</p>
               </div>
             ) : (
               <div className="post-list">
