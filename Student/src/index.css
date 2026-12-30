@@ -889,6 +889,43 @@ a:focus-visible {
   color: var(--ink);
 }
 
+.feed-sort-nav {
+  margin: -2px 0 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feed-sort-nav > span {
+  margin-right: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.feed-sort-nav button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.feed-sort-nav button:hover {
+  transform: translateY(-1px);
+}
+
+.feed-sort-nav button.active {
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
 .filter-row::-webkit-scrollbar {
   display: none;
 }
@@ -1137,6 +1174,62 @@ a:focus-visible {
   color: white;
 }
 
+.footer-content-layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  gap: 38px;
+  align-items: center;
+}
+
+.footer-map {
+  min-width: 0;
+}
+
+.footer-map-heading {
+  margin-bottom: 14px;
+}
+
+.footer-map-kicker {
+  color: #67d4c7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.footer-map-heading h2 {
+  margin-top: 4px;
+  color: var(--lime);
+  font-family: "Syne", sans-serif;
+  font-size: 25px;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.footer-map .location-map-wrap {
+  min-height: 270px;
+  border-color: #65706b;
+}
+
+.footer-map .location-map {
+  height: 270px;
+}
+
+.footer-map .location-help {
+  color: #b9c2bf;
+}
+
+.footer-side {
+  min-width: 0;
+}
+
+.footer-side .footer-inner {
+  flex-direction: column;
+  gap: 32px;
+}
+
 .footer-inner {
   display: flex;
   justify-content: space-between;
@@ -1159,6 +1252,10 @@ a:focus-visible {
 
 .footer-form {
   width: min(410px, 100%);
+}
+
+.footer-side .footer-form {
+  width: 100%;
 }
 
 .footer-form label {
@@ -1207,12 +1304,19 @@ a:focus-visible {
 }
 
 .copyright {
+  max-width: 1180px;
+  margin-right: auto;
+  margin-left: auto;
   margin-top: 32px;
   padding-top: 18px;
   border-top: 1px solid #58645f;
   color: #aebbb7;
   font-size: 11px;
   text-align: center;
+}
+
+.copyright strong {
+  color: var(--lime);
 }
 
 .auth-page {
@@ -1496,6 +1600,15 @@ a:focus-visible {
   .post-form-card {
     max-width: 620px;
   }
+
+  .footer-content-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .footer-side {
+    max-width: 620px;
+  }
 }
 
 @media (max-width: 620px) {
@@ -1556,6 +1669,18 @@ a:focus-visible {
 
   .footer {
     padding: 35px 24px;
+  }
+
+  .footer-map-heading h2 {
+    font-size: 22px;
+  }
+
+  .footer-map .location-map-wrap {
+    min-height: 230px;
+  }
+
+  .footer-map .location-map {
+    height: 230px;
   }
 
   .footer-inner {

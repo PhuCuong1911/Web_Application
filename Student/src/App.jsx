@@ -53,6 +53,7 @@ const danhSachBaiViet = [
 function App() {
   const [baiViet, setBaiViet] = useState(danhSachBaiViet);
   const [chuDeDangLoc, setChuDeDangLoc] = useState("Tất cả");
+  const [kieuSapXep, setKieuSapXep] = useState("moi-nhat");
   const [dangTai, setDangTai] = useState(true);
   const [loiTai, setLoiTai] = useState("");
   const [tuKhoa, setTuKhoa] = useState("");
@@ -174,6 +175,10 @@ function App() {
       .toLowerCase()
       .includes(tuKhoa.trim().toLowerCase()),
   );
+  const baiVietHienThi =
+    kieuSapXep === "quan-tam"
+      ? [...baiVietDaLoc].sort((a, b) => b.luotThich - a.luotThich)
+      : baiVietDaLoc;
 
   function dangNhap(phien) {
     setNguoiDung(phien);
@@ -292,6 +297,26 @@ function App() {
               />
             </div>
 
+            <nav className="feed-sort-nav" aria-label="Sắp xếp bài viết">
+              <span>Sắp xếp:</span>
+              <button
+                type="button"
+                className={kieuSapXep === "moi-nhat" ? "active" : ""}
+                aria-pressed={kieuSapXep === "moi-nhat"}
+                onClick={() => setKieuSapXep("moi-nhat")}
+              >
+                ✦ Mới nhất
+              </button>
+              <button
+                type="button"
+                className={kieuSapXep === "quan-tam" ? "active" : ""}
+                aria-pressed={kieuSapXep === "quan-tam"}
+                onClick={() => setKieuSapXep("quan-tam")}
+              >
+                ♥ Được quan tâm
+              </button>
+            </nav>
+
             <div className="filter-row" aria-label="Lọc bài viết theo chủ đề">
               {cacChuDe.map((chuDe) => (
                 <button
@@ -313,7 +338,7 @@ function App() {
               </div>
             ) : (
               <div className="post-list">
-                {baiVietDaLoc.map((bv) => (
+                {baiVietHienThi.map((bv) => (
                   <PostCard
                     key={bv.id}
                     tacGia={bv.tacGia}
