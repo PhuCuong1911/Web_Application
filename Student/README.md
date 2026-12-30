@@ -1,5 +1,18 @@
 # React + Vite
 
+## Mapbox location picker
+
+The post form uses Mapbox GL JS and the Mapbox Search Box API to search for places and select a point on the map. The selected coordinates stay in the form only; the existing `onThemBai` payload is unchanged.
+
+1. Create a public access token in your Mapbox account.
+2. Create a `.env.local` file in this project folder.
+3. Add `VITE_MAPBOX_ACCESS_TOKEN=pk.your_public_token`.
+4. Restart the Vite development server.
+
+Do not commit `.env.local`. Vite exposes `VITE_` variables to the browser, so use a public Mapbox token with URL restrictions for your site. Current-location access requires the user to allow browser geolocation and the site to run on HTTPS or localhost.
+
+For GitHub Pages, add the same token as a repository Actions secret named `VITE_MAPBOX_ACCESS_TOKEN` under **Settings → Secrets and variables → Actions**. The deploy workflow passes it to the Vite build without committing the token.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
